@@ -4,13 +4,28 @@ on:
   push:
   pull_request:
     branches: [ main ]
+
+env:
+  IMAGE: ghcr.io/arielkochavi/site.py
 jobs:
-  check-api:
+  check-build-api:
+    
+
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v5
+      - name: test
+        uses: actions/checkout@v6
+        uses: actions/setup-python@v5
         with:
           python-version: '3.14'
-      - run: pip install -r requirements.txt
-      - run: python -m pytest
+        run: pip install -r requirements.txt
+        run: python -m pytest
+  
+      - name: build
+        run: docker build -t "$IMAGE:${{ github.sha }}" .
+
+
+      
