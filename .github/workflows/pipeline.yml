@@ -19,13 +19,16 @@ jobs:
     steps:
       - name: test
         uses: actions/checkout@v6
+      - name: Setting up python
         uses: actions/setup-python@v5
         with:
           python-version: '3.14'
+      - name: installing dependencies
         run: pip install -r requirements.txt
+      - name : testing the app
         run: python -m pytest
   
-      - name: build
+      - name: build the dockerfile
         run: docker build -t "$IMAGE:${{ github.sha }}" .
 
 
