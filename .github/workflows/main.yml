@@ -1,9 +1,6 @@
 on: 
   push:
     branches: [ main ]
-  pull_request:
-    branches: [ main ]
-
 run-name: ${{ github.actor }} is learning GitHub Actions
 
 
@@ -17,21 +14,33 @@ jobs:
     permissions:
       contents: read
       packages: write
-    steps:
-      
-  
+      steps:
+      - name: test
+        uses: actions/checkout@v6
+      - name: Setting up python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: installing dependencies
+        run: pip install -r requirements.txt
+      - name : testing the app
+        run: python -m pytest
+
       - name: build the dockerfile
-        run: docker build -t "$IMAGE:${{ github.sha }}" .
+        run: docker build -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: "ghcr.io/arielkochavi/site.pyck:${{ github.sha }}"
+          image-ref: "ghcr.io/arielkochavi/site.py:${{ github.sha }}"
           format: 'table'
           exit-code: '1'
           ignore-unfixed: true
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
+      - name: Push image
+        run: docker push "$IMAGE:${{ github.sha }}" 
+        run: docker push "$IMAGE:latest" 
 
 
       
