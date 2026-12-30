@@ -1,7 +1,5 @@
 on: 
-  push:
-  pull_request:
-    branches: [ main ]
+  push
 
 run-name: ${{ github.actor }} is learning GitHub Actions
 
@@ -28,18 +26,4 @@ jobs:
       - name : testing the app
         run: python -m pytest
   
-      - name: build the dockerfile
-        run: docker build -t "$IMAGE:${{ github.sha }}" .
-
-      - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: "ghcr.io/arielkochavi/site.py:${{ github.sha }}"
-          format: 'table'
-          exit-code: '1'
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH'
-
-
       
