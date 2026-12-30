@@ -15,7 +15,7 @@ jobs:
       contents: read
       packages: write
       steps:
-      - name: test
+      - name: checkout
         uses: actions/checkout@v6
       - name: Setting up python
         uses: actions/setup-python@v5
@@ -38,6 +38,8 @@ jobs:
           ignore-unfixed: true
           vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: Push image
         run: docker push "$IMAGE:${{ github.sha }}" 
         run: docker push "$IMAGE:latest" 
