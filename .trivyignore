@@ -1,0 +1,2 @@
+# setuptools 70.3.0 is bundled inside pip, without the vulnerable PackageIndex code
+CVE-2025-47273
