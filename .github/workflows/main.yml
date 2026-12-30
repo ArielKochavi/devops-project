@@ -1,20 +1,17 @@
-on: 
+on:
   push:
     branches: [ main ]
 run-name: ${{ github.actor }} is learning GitHub Actions
-
 
 env:
   IMAGE: ghcr.io/arielkochavi/site.py
 jobs:
   check-build-api:
-    
-
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-      steps:
+    steps:
       - name: checkout
         uses: actions/checkout@v6
       - name: Setting up python
@@ -23,7 +20,7 @@ jobs:
           python-version: '3.14'
       - name: installing dependencies
         run: pip install -r requirements.txt
-      - name : testing the app
+      - name: testing the app
         run: python -m pytest
 
       - name: build the dockerfile
@@ -41,8 +38,6 @@ jobs:
       - name: Log in to GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: Push image
-        run: docker push "$IMAGE:${{ github.sha }}" 
-        run: docker push "$IMAGE:latest" 
-
-
-      
+        run: |
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
